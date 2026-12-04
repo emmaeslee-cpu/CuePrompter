@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="축사 프롬프터">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABXUlEQVR42u3dwXUCMQxAQVmV0AiVcaYyGqETc6IADosse6aBsMqHt2+D4ggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC+xn9+zJzTrH/+3YxR+wJSGcsqn1sqQx81cSij9QxTGfqovOegKXEgDsRBjzjKn+GEp2Erf3Loo/UMc/tnwMpY+p5DH+YGAAAAAAAAYePtWvfH+8z5vp638E0wZex37Wk6JlAThzJazyFNRB9WExAH4kAcbBpH6+c/pnH5J4c+Ws8hzcUEKu85Tu7DewMAAAAAAADCxls4yct/KQ1nvIUTepzxpg9nvHHthJ3xpg+rCYgDcSAOnPHGmnN2xpsynPGmDGe8KQMAAAAAAAAIG2/+/hm+JrjJjsKxOxY23vRh48212HjTh9UExIE4EAfiiG2fHZ32NMzGmzJsvLkKG29ePwAAAAAAAAAAAAAAAAAAAAAAAAD7+wBifGxlQ+UutwAAAABJRU5ErkJggg==">
+<title>축사 프롬프터</title>
+<style>
+/* VOICE: 촬영 현장 장비처럼 조용하고 단단하게
+   IDEA: 방송용 프롬프터 — 검은 화면, 흰 글씨, 파란 기준선
+   PICTURE: 프롬프터 화면 자체
+   COLOUR and TYPE: 검정 바탕, 흰 글씨, 더불어민주당 파랑 #003B96 / 시스템 한글 고딕
+   LAYOUT: 편집 화면은 한 줄 기둥, 재생 화면은 전체 화면 + 하단 조작바 */
+:root{--bg:#0b0b0c;--panel:#17171a;--line:#2c2c31;--ink:#f4f4f5;--mute:#9b9ba4;--acc:#003B96;--acc2:#3d7be0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+#edit{max-width:760px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:26px;line-height:1.1;margin:6px 0 4px;display:flex;align-items:center;gap:10px}
+h1 i{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+h2{font-size:15px;color:var(--mute);font-weight:600;margin:22px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
+button{cursor:pointer;font-weight:600}
+button:active{opacity:.7}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+select{flex:1 1 180px}
+textarea{width:100%;min-height:44vh;margin-top:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;font-size:17px;line-height:1.65;word-break:keep-all;resize:vertical}
+.tip{background:#1d1d21;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:#d6d6db;line-height:1.55;margin-bottom:6px}
+.tip b{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.f{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.step{display:flex;gap:6px}
+.step button{width:44px;padding:0;flex:none;font-size:20px}
+.step input{flex:1;width:100%;text-align:center;font-weight:700;padding:0 6px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}
+.sw input{width:22px;height:22px;accent-color:var(--acc2)}
+#go{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(rgba(11,11,12,0),var(--bg) 30%)}
+#go button{width:100%;max-width:728px;display:block;margin:0 auto;min-height:56px;font-size:18px;background:var(--acc);border-color:var(--acc);color:#fff}
+#msg{color:var(--acc2);font-size:14px;min-height:20px;margin-top:6px}
+.small{font-size:13px;color:var(--mute)}
+
+#prompt{position:fixed;inset:0;background:#000;display:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#flip{position:absolute;inset:0;overflow:hidden}
+#txt{position:absolute;left:0;right:0;color:#fff;font-weight:600;word-break:keep-all;overflow-wrap:break-word;line-break:strict;will-change:transform}
+#txt p{margin:0 0 .8em}
+#txt .y{color:#ffd60a}
+.small b,.sub b{color:#ffd60a;font-weight:600}
+#band{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:#ff2d2d;pointer-events:none;z-index:1}
+#cd{position:absolute;inset:0;display:none;place-items:center;font-size:42vmin;font-weight:700;color:#fff;background:rgba(0,0,0,.65)}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(22,22,25,.94);border-top:1px solid var(--line);transition:opacity .3s}
+#bar.hide{opacity:0;pointer-events:none}
+#bar .grp{display:flex;align-items:center;gap:4px;background:#0e0e10;border-radius:12px;padding:3px 6px}
+#bar button{padding:0 10px;min-height:42px}
+#bar .step button{width:38px;padding:0}
+#bar .grp span{font-size:13px;color:var(--mute)}
+#bar .step input{width:46px;flex:none;min-height:42px}
+#play{background:var(--acc);border-color:var(--acc);color:#fff;min-width:100px}
+#remain{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:13px;color:var(--mute);background:rgba(22,22,25,.85);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums;transition:opacity .3s}
+#bar.hide+#remain{opacity:0}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+</style>
+</head>
+<body>
+<main id="edit">
+  <h1><i></i>축사 프롬프터</h1>
+  <p class="sub">대본을 붙여넣고 시작하면 어절 단위로 줄을 바꿔 띄웁니다.</p>
+  <div class="tip" id="tip"><b>전체 화면으로 쓰려면</b> 아이폰 Safari에서 공유 버튼 → <b>홈 화면에 추가</b>를 누르고, 홈 화면 아이콘으로 여세요. 주소창과 탭바 없이 열립니다.</div>
+
+  <h2>대본</h2>
+  <div class="row">
+    <select id="list" aria-label="저장된 대본"></select>
+    <button id="new">새 대본</button>
+    <button id="del">삭제</button>
+  </div>
+  <textarea id="text" placeholder="여기에 축사 대본을 붙여넣으세요.&#10;빈 줄은 문단 간격이 됩니다."></textarea>
+  <div class="small">문장 앞뒤에 *를 붙이면 프롬프터에서 <b>노란색</b>으로 보입니다. 예: *행사일 : 2026년 12월 17일(목) 16:00*</div>
+  <div class="small" id="saved">입력 내용은 이 기기에 자동 저장됩니다.</div>
+
+  <h2>화면 설정</h2>
+  <div class="grid">
+    <div class="f"><label for="i-speed">스크롤 속도 (1~30)</label><div class="step"><button data-k="speed" data-d="-1" aria-label="속도 낮추기">−</button><input type="text" inputmode="numeric" id="i-speed" data-k="speed"><button data-k="speed" data-d="1" aria-label="속도 높이기">+</button></div></div>
+    <div class="f"><label for="i-size">글자 크기 (px)</label><div class="step"><button data-k="size" data-d="-4" aria-label="글자 작게">−</button><input type="text" inputmode="numeric" id="i-size" data-k="size"><button data-k="size" data-d="4" aria-label="글자 크게">+</button></div></div>
+    <div class="f"><label for="i-lh">줄 간격 (배)</label><div class="step"><button data-k="lh" data-d="-0.1" aria-label="줄 간격 좁게">−</button><input type="text" inputmode="decimal" id="i-lh" data-k="lh"><button data-k="lh" data-d="0.1" aria-label="줄 간격 넓게">+</button></div></div>
+    <div class="f"><label for="i-margin">좌우 여백 (%)</label><div class="step"><button data-k="margin" data-d="-1" aria-label="여백 줄이기">−</button><input type="text" inputmode="numeric" id="i-margin" data-k="margin"><button data-k="margin" data-d="1" aria-label="여백 늘리기">+</button></div></div>
+    <div class="f"><label for="i-cd">시작 카운트다운 (초)</label><div class="step"><button data-k="cd" data-d="-1" aria-label="카운트다운 줄이기">−</button><input type="text" inputmode="numeric" id="i-cd" data-k="cd"><button data-k="cd" data-d="1" aria-label="카운트다운 늘리기">+</button></div></div>
+    <div class="f"><label for="i-guide">가이드 줄 위치 (위에서 %)</label><div class="step"><button data-k="guide" data-d="-5" aria-label="가이드 줄 위로">−</button><input type="text" inputmode="numeric" id="i-guide" data-k="guide"><button data-k="guide" data-d="5" aria-label="가이드 줄 아래로">+</button></div></div>
+    <div class="f"><label class="sw"><input type="checkbox" data-b="mirrorX"> 좌우 반전 (거울 장비용)</label><label class="sw"><input type="checkbox" data-b="mirrorY"> 상하 반전</label></div>
+  </div>
+  <div id="msg" role="status"></div>
+</main>
+<div id="go"><button id="start">▶ 프롬프터 시작</button></div>
+
+<section id="prompt" aria-label="프롬프터">
+  <div id="flip">
+    <div id="txt"></div>
+    <div id="band"></div>
+    <div id="cd"></div>
+  </div>
+  <div id="bar">
+    <button id="close">✕ 닫기</button>
+    <button id="top">⏮ 처음</button>
+    <button id="play">▶ 재생</button>
+    <div class="grp"><span>속도</span><div class="step"><button data-k="speed" data-d="-1" aria-label="속도 낮추기">−</button><input type="text" inputmode="numeric" data-k="speed" aria-label="속도"><button data-k="speed" data-d="1" aria-label="속도 높이기">+</button></div></div>
+    <div class="grp"><span>글자</span><div class="step"><button data-k="size" data-d="-4" aria-label="글자 작게">−</button><input type="text" inputmode="numeric" data-k="size" aria-label="글자 크기"><button data-k="size" data-d="4" aria-label="글자 크게">+</button></div></div>
+    <button id="mir">⇋ 반전</button>
+  </div>
+  <div id="remain">--:--</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const M={speed:{min:1,max:30,s:1},size:{min:24,max:140,s:2},lh:{min:1,max:2.5,s:0.1},margin:{min:0,max:20,s:1},cd:{min:0,max:10,s:1},guide:{min:10,max:70,s:5}};
+const DEF={speed:6,size:52,lh:1.5,margin:6,cd:3,guide:35,mirrorX:true,mirrorY:false};
+const S=Object.assign({},DEF,store.get('tp_settings',{}));
+const SAMPLE="*‘OO센터 준공기념식’*\n*행사일 : 2026년 12월 17일(목) 16:00*\n*장소 : OO센터 주 출입구*\n\n안녕하십니까.\n국회 재정경제기획위원장 조승래입니다.\n\n오늘 뜻깊은 창립 기념식을 진심으로 축하드립니다.\n지난 시간 지역과 함께 걸어오신 모든 분들께 깊은 감사의 말씀을 드립니다.\n\n앞으로도 여러분의 목소리에 귀 기울이며 현장에서 답을 찾겠습니다.\n다시 한번 축하드리며, 여러분의 앞날에 늘 좋은 일만 가득하시길 바랍니다.\n\n감사합니다.";
+let scripts=store.get('tp_scripts',null);
+if(!Array.isArray(scripts)||!scripts.length)scripts=[{id:Date.now(),title:'예시 대본',text:SAMPLE}];
+let curId=store.get('tp_cur',scripts[0].id);
+if(!scripts.some(s=>s.id===curId))curId=scripts[0].id;
+
+const text=$('text'),list=$('list'),txt=$('txt'),flip=$('flip'),band=$('band'),cd=$('cd'),bar=$('bar'),prompt=$('prompt');
+const cur=()=>scripts.find(s=>s.id===curId);
+const titleOf=t=>{const l=(t||'').split('\n').map(x=>x.trim()).find(Boolean)||'빈 대본';return l.length>22?l.slice(0,22)+'…':l};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function saveScripts(){store.set('tp_scripts',scripts);store.set('tp_cur',curId)}
+function renderList(){
+  list.innerHTML='';
+  scripts.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.title;if(s.id===curId)o.selected=true;list.appendChild(o)});
+}
+function loadCur(){text.value=cur().text;renderList()}
+let saveT;
+text.addEventListener('input',()=>{
+  const c=cur();c.text=text.value;
+  if(c.title!=='예시 대본'||c.text!==SAMPLE)c.title=titleOf(c.text);
+  clearTimeout(saveT);saveT=setTimeout(()=>{saveScripts();renderList();$('saved').textContent='저장됨'},400);
+});
+list.addEventListener('change',()=>{curId=+list.value;saveScripts();loadCur()});
+$('new').addEventListener('click',()=>{const s={id:Date.now(),title:'새 대본',text:''};scripts.unshift(s);curId=s.id;saveScripts();loadCur();text.focus()});
+let delArm=0;
+$('del').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!delArm){delArm=setTimeout(()=>{delArm=0;b.textContent='삭제'},3000);b.textContent='한 번 더 누르면 삭제';return}
+  clearTimeout(delArm);delArm=0;b.textContent='삭제';
+  scripts=scripts.filter(s=>s.id!==curId);
+  if(!scripts.length)scripts=[{id:Date.now(),title:'새 대본',text:''}];
+  curId=scripts[0].id;saveScripts();loadCur();
+});
+
+function clampK(k,v){const m=M[k];v=Math.round(v/m.s)*m.s;v=Math.min(m.max,Math.max(m.min,v));return +v.toFixed(2)}
+function sync(){
+  document.querySelectorAll('input[data-k]').forEach(i=>{if(document.activeElement!==i)i.value=S[i.dataset.k]});
+  document.querySelectorAll('input[data-b]').forEach(i=>i.checked=!!S[i.dataset.b]);
+}
+function setS(k,v){S[k]=v;store.set('tp_settings',S);sync();if(open)layout(true)}
+document.querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;setS(k,clampK(k,S[k]+parseFloat(b.dataset.d)));poke()}));
+document.querySelectorAll('input[data-k]').forEach(i=>{
+  const commit=()=>{const k=i.dataset.k;const n=parseFloat(i.value);setS(k,isNaN(n)?S[k]:clampK(k,n));i.value=S[k]};
+  i.addEventListener('change',commit);i.addEventListener('blur',commit);
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){commit();i.blur()}});
+  i.addEventListener('focus',()=>{clearTimeout(hideT)});
+});
+document.querySelectorAll('input[data-b]').forEach(i=>i.addEventListener('change',()=>setS(i.dataset.b,i.checked)));
+$('mir').addEventListener('click',()=>{setS('mirrorX',!S.mirrorX);poke()});
+
+/* ---- prompter ---- */
+let open=false,playing=false,counting=false,pos=0,maxPos=0,lineH=0,raf=0,last=0,hideT,cdT,wl=null;
+const pxps=()=>S.speed*S.size*S.lh/18;
+function toHTML(t){
+  t=t.replace(/\r\n?/g,'\n').replace(/[ \t 　]+/g,' ').trim();
+  return t.split(/\n\s*\n/).map(p=>'<p>'+p.split('\n').map(l=>esc(l.trim()).replace(/\*([^*\n]+)\*/g,'<span class="y">$1</span>')).filter(Boolean).join('<br>')+'</p>').join('');
+}
+function layout(keep){
+  const r=keep&&maxPos?pos/maxPos:0;
+  txt.style.fontSize=S.size+'px';txt.style.lineHeight=S.lh;txt.style.padding='0 calc('+S.margin+'% + env(safe-area-inset-right)) 0 calc('+S.margin+'% + env(safe-area-inset-left))';
+  lineH=S.size*S.lh;
+  const top=Math.round(prompt.clientHeight*S.guide/100-lineH/2);
+  txt.style.top=top+'px';band.style.top=(top+lineH/2)+'px';
+  flip.style.transform='scale('+(S.mirrorX?-1:1)+','+(S.mirrorY?-1:1)+')';
+  maxPos=Math.max(0,txt.offsetHeight-lineH-S.size*0.8);
+  pos=keep?r*maxPos:Math.min(pos,maxPos);
+  draw();
+}
+function fmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function draw(){
+  txt.style.transform='translate3d(0,'+(-pos)+'px,0)';
+  $('remain').textContent='남은 '+fmt((maxPos-pos)/pxps());
+}
+function loop(t){
+  if(!last)last=t;const dt=Math.min(0.1,(t-last)/1000);last=t;
+  if(playing){pos+=pxps()*dt;if(pos>=maxPos){pos=maxPos;pause()}draw()}
+  if(open)raf=requestAnimationFrame(loop);
+}
+function poke(){bar.classList.remove('hide');clearTimeout(hideT);if(playing)hideT=setTimeout(()=>{if(!bar.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')bar.classList.add('hide')},2500)}
+function setPlayBtn(){$('play').textContent=playing||counting?'❚❚ 일시정지':'▶ 재생'}
+function go(){playing=true;last=0;setPlayBtn();poke()}
+function play(){
+  if(counting)return;
+  if(pos>=maxPos-1)pos=0;
+  if(pos<=1&&S.cd>0){
+    counting=true;let n=S.cd;cd.textContent=n;cd.style.display='grid';setPlayBtn();poke();
+    cdT=setInterval(()=>{n--;if(n<=0){clearInterval(cdT);cd.style.display='none';counting=false;go()}else cd.textContent=n},1000);
+  }else go();
+}
+function pause(){
+  if(counting){clearInterval(cdT);counting=false;cd.style.display='none'}
+  playing=false;setPlayBtn();poke();
+}
+const toggle=()=>(playing||counting)?pause():play();
+async function lock(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(open&&document.visibilityState==='visible')lock()});
+
+$('start').addEventListener('click',()=>{
+  const t=text.value.trim();
+  if(!t){$('msg').textContent='대본을 먼저 붙여넣어 주세요.';return}
+  $('msg').textContent='';saveScripts();
+  txt.innerHTML=toHTML(t);
+  prompt.style.display='block';$('edit').style.display='none';$('go').style.display='none';
+  open=true;pos=0;playing=false;layout(false);setPlayBtn();poke();
+  last=0;raf=requestAnimationFrame(loop);lock();
+});
+$('close').addEventListener('click',()=>{
+  pause();open=false;cancelAnimationFrame(raf);
+  try{wl&&wl.release()}catch(e){}wl=null;
+  prompt.style.display='none';$('edit').style.display='';$('go').style.display='';
+});
+$('top').addEventListener('click',()=>{pause();pos=0;draw()});
+$('play').addEventListener('click',toggle);
+
+/* tap = play/pause, drag = move text */
+let pd=null;
+prompt.addEventListener('pointerdown',e=>{if(bar.contains(e.target))return;pd={y:e.clientY,p:pos,moved:false}});
+prompt.addEventListener('pointermove',e=>{
+  if(!pd)return;let dy=e.clientY-pd.y;if(S.mirrorY)dy=-dy;
+  if(Math.abs(dy)>8)pd.moved=true;
+  if(pd.moved){pos=Math.min(maxPos,Math.max(0,pd.p-dy));draw();poke()}
+});
+const up=()=>{if(!pd)return;const m=pd.moved;pd=null;if(!m){if(bar.classList.contains('hide')&&playing)poke();else toggle()}};
+prompt.addEventListener('pointerup',up);prompt.addEventListener('pointercancel',()=>{pd=null});
+
+document.addEventListener('keydown',e=>{
+  if(!open||e.target.tagName==='INPUT')return;
+  const k=e.key;
+  if(k===' '||k==='Enter'||k==='PageDown'||k==='MediaPlayPause'){e.preventDefault();toggle()}
+  else if(k==='ArrowUp'||k==='ArrowRight'){e.preventDefault();setS('speed',clampK('speed',S.speed+1));poke()}
+  else if(k==='ArrowDown'||k==='ArrowLeft'){e.preventDefault();setS('speed',clampK('speed',S.speed-1));poke()}
+  else if(k==='Home'||k==='PageUp'){e.preventDefault();pause();pos=0;draw()}
+  else if(k==='Escape')$('close').click();
+});
+let rzT;window.addEventListener('resize',()=>{if(open){clearTimeout(rzT);rzT=setTimeout(()=>layout(true),120)}});
+
+const standalone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(standalone)$('tip').style.display='none';
+sync();loadCur();
+}
+</script>
+</body>
+</html>
